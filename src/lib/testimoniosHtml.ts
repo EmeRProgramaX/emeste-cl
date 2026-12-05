@@ -23,8 +23,9 @@ export function seccionTestimonios(lista: Testimonio[]): string {
     .join("\n        ");
 
   // El logo 3D va por delante del contenido: en esta sección se oculta para no tapar los videos.
+  // Es la primera sección de la portada: "opacidad":0 oculta el objeto de reserva del motor.
   return `<section id="testimonios" class="m3d-seccion m3d-seccion--centro seccion-testimonios"
-             data-3d='{"objetos":{"logo":{"pos":[0,2.6,-1],"rot":[0,0,0],"escala":0.6,"opacidad":0},"ambiente":{"opacidad":0.25}}}'>
+             data-3d='{"opacidad":0,"cam":[0,0,6.6],"mira":[0,0,0],"luz":1.0,"objetos":{"logo":{"pos":[0,2.6,-1],"rot":[0,0,0],"escala":0.6,"opacidad":0},"ambiente":{"opacidad":0.25}}}'>
       <span class="m3d-etiqueta m3d-reveal">Testimonios</span>
       <h2 class="m3d-titulo m3d-reveal">Lo dicen quienes ya trabajan conmigo.</h2>
       <div class="testimonios">

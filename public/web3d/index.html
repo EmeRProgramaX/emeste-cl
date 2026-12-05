@@ -145,10 +145,11 @@
     }
 
     /* Testimonios en video (la sección la arma el servidor; se publican desde /admin) */
-    .seccion-testimonios { height: auto; padding-top: 5rem; padding-bottom: 4rem; }
-    .testimonios { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; width: 100%; max-width: 1100px; margin: 1.4rem auto 0; }
+    .seccion-testimonios { height: auto; min-height: 100vh; min-height: 100svh; padding-top: 4.2rem; padding-bottom: 1.5rem; }
+    .seccion-testimonios .m3d-titulo { font-size: clamp(1.5rem, min(3.4vw, 5vh), 2.6rem) !important; line-height: 1.1; margin-top: .3rem; }
+    .testimonios { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; width: 100%; max-width: 1100px; margin: .9rem auto 0; }
     .testimonio { flex: 0 1 340px; min-width: 0; margin: 0; padding: .7rem; border-radius: 16px; background: rgba(20,15,8,.82); border: 1px solid rgba(211,165,95,.35); color: #fff; text-align: left; }
-    .testimonio video { display: block; width: 100%; max-height: 62vh; aspect-ratio: 4 / 5; object-fit: contain; background: #000; border-radius: 10px; position: relative; z-index: 21; }
+    .testimonio video { display: block; width: 100%; max-height: calc(100vh - 330px); max-height: calc(100svh - 330px); min-height: 240px; aspect-ratio: 4 / 5; object-fit: contain; background: #000; border-radius: 10px; position: relative; z-index: 21; }
     .testimonio figcaption { display: grid; gap: .2rem; padding: .7rem .2rem .1rem; }
     .testimonio blockquote { margin: 0 0 .3rem; font-size: .98rem; line-height: 1.4; }
     .testimonio span { font-size: .85rem; opacity: .75; }
@@ -184,6 +185,7 @@
         ]'>
 
     <!-- 1 · HERO -->
+    <!-- TESTIMONIOS -->
     <section id="inicio" class="m3d-seccion m3d-seccion--centro m3d-seccion--hero"
              data-3d='{"opacidad":0,"cam":[0,0,6.6],"mira":[0,0,0],"luz":1.0,
                        "objetos":{"logo":{"pos":[0,1.0,0],"rot":[0,0,0],"escala":1.1,"opacidad":1},"ambiente":{"opacidad":0.6}}}'>
@@ -247,7 +249,6 @@
       </ol>
     </section>
 
-    <!-- TESTIMONIOS -->
     <section id="empezar" class="m3d-seccion m3d-seccion--der"
              data-3d='{"objetos":{"logo":{"pos":[-1.45,0.1,-0.2],"rot":[3,8,0],"escala":0.92,"opacidad":1}}}'>
       <span class="m3d-etiqueta m3d-reveal">Cómo empezar</span>
