@@ -4,6 +4,7 @@ import {
   borrarTestimonio,
   editarTestimonio,
   esVideoPropio,
+  guardarOrden,
   guardarTestimonio,
   listarTestimonios,
 } from "@/lib/testimonios";
@@ -47,6 +48,17 @@ export async function PATCH(request: Request) {
   if (!ficha) return Response.json({ error: "No encontrado." }, { status: 404 });
   revalidatePath("/");
   return Response.json({ testimonio: ficha });
+}
+
+export async function PUT(request: Request) {
+  if (!(await haySesion())) return sinSesion();
+  const datos = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!Array.isArray(datos.ids) || !datos.ids.length || datos.ids.length > 100) {
+    return Response.json({ error: "Orden no válido." }, { status: 400 });
+  }
+  const testimonios = await guardarOrden(datos.ids.map((id) => texto(id, 80)));
+  revalidatePath("/");
+  return Response.json({ testimonios });
 }
 
 export async function DELETE(request: Request) {

@@ -20,3 +20,5 @@
 .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .fila a { color: #d3a55f; }
 .acciones { display: flex; gap: 8px; }
+.posicion { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .9rem; color: #e8dfcd; }
+.posicion select { padding: 8px 14px; border-radius: 10px; border: 1px solid #6a5732; background: #17130c; color: #fff; font-size: 16px; }

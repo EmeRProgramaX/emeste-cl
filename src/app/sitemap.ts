@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 const baseUrl = "https://www.emeste.cl";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/software", "/dj", "/presskit", "/mentorias", "/actualizaciones", "/contacto", "/formulario"];
+  const routes = ["", "/software", "/dj", "/presskit", "/mentorias", "/actualizaciones", "/contacto", "/formulario", "/privacidad"];
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,

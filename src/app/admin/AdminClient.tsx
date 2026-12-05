@@ -118,6 +118,20 @@ export function AdminClient({ dentro }: { dentro: boolean }) {
     setOcupado(false);
   }
 
+  async function mover(id: string, destino: number) {
+    const ids = lista.map((t) => t.id).filter((otro) => otro !== id);
+    ids.splice(destino, 0, id);
+    setOcupado(true);
+    setAviso("Guardando el orden…");
+    try {
+      setLista((await pedir("/api/admin/testimonios", { method: "PUT", body: JSON.stringify({ ids }) })).testimonios);
+      setAviso("✅ Orden guardado. Así se ven en la portada (si no, recarga la página).");
+    } catch (err) {
+      setAviso((err as Error).message);
+    }
+    setOcupado(false);
+  }
+
   async function borrar(t: Testimonio) {
     if (!window.confirm(`¿Quitar el testimonio de ${t.nombre}? El video se borra definitivamente.`)) return;
     setOcupado(true);
@@ -188,8 +202,18 @@ export function AdminClient({ dentro }: { dentro: boolean }) {
               <h2>Publicados ({lista.length})</h2>
               <a href="/#testimonios" target="_blank">Ver en la web</a>
             </div>
-            {lista.map((t) => (
+            {lista.map((t, i) => (
               <div key={t.id} className={estilos.item}>
+                <label className={estilos.posicion}>
+                  Posición en la portada
+                  <select value={i} onChange={(e) => mover(t.id, Number(e.target.value))} disabled={ocupado || lista.length < 2}>
+                    {lista.map((_, n) => (
+                      <option key={n} value={n}>
+                        {n + 1}º
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <video src={`${t.video}#t=0.1`} controls playsInline preload="metadata" />
                 <div className={estilos.fila}>
                   <span>

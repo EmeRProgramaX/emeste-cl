@@ -3,6 +3,7 @@ import { del, list, put } from "@vercel/blob";
 // Cada testimonio es un video en Vercel Blob más una ficha JSON propia. Una ficha por testimonio
 // evita sobrescribir una lista común (y los problemas de caché que eso trae).
 const FICHAS = "testimonios/fichas/";
+const ORDEN = "testimonios/orden/";
 export const VIDEOS = "testimonios/videos/";
 
 export type Testimonio = {
@@ -40,10 +41,33 @@ export async function listarTestimonios(): Promise<Testimonio[]> {
     }),
   );
 
+  const orden = await leerOrden();
+  // Posición elegida en el panel; los videos nuevos (aún sin posición) van primero.
+  const posicion = (t: Testimonio) => orden.indexOf(t.id);
   return fichas
     .filter((f): f is Testimonio => f !== null && esVideoPropio(f.video))
     .filter((f, i, todas) => todas.findIndex((o) => o.id === f.id) === i)
-    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+    .sort((a, b) => posicion(a) - posicion(b) || b.fecha.localeCompare(a.fecha));
+}
+
+async function leerOrden(): Promise<string[]> {
+  const { blobs } = await list({ prefix: ORDEN });
+  const [ultimo] = [...blobs].sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
+  if (!ultimo) return [];
+  const r = await fetch(ultimo.url);
+  const ids: unknown = r.ok ? await r.json() : [];
+  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
+}
+
+// Igual que las fichas: archivo nuevo en cada cambio (sin problemas de caché) y se borran los anteriores.
+export async function guardarOrden(ids: string[]): Promise<Testimonio[]> {
+  const { blobs: anteriores } = await list({ prefix: ORDEN });
+  await put(`${ORDEN}${crypto.randomUUID()}.json`, JSON.stringify(ids), {
+    access: "public",
+    contentType: "application/json",
+  });
+  if (anteriores.length) await del(anteriores.map((b) => b.url));
+  return listarTestimonios();
 }
 
 export async function guardarTestimonio(datos: Omit<Testimonio, "id" | "fecha">): Promise<Testimonio> {
