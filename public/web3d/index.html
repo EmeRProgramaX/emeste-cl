@@ -143,6 +143,16 @@
       z-index: -1; pointer-events: none;
       background: radial-gradient(ellipse at center, rgba(6,4,1,.66) 0%, rgba(6,4,1,.42) 52%, rgba(6,4,1,0) 78%);
     }
+
+    /* Testimonios en video (la sección la arma el servidor; se publican desde /admin) */
+    .seccion-testimonios { height: auto; padding-top: 5rem; padding-bottom: 4rem; }
+    .testimonios { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; width: 100%; max-width: 1100px; margin: 1.4rem auto 0; }
+    .testimonio { flex: 0 1 340px; min-width: 0; margin: 0; padding: .7rem; border-radius: 16px; background: rgba(20,15,8,.82); border: 1px solid rgba(211,165,95,.35); color: #fff; text-align: left; }
+    .testimonio video { display: block; width: 100%; max-height: 62vh; aspect-ratio: 4 / 5; object-fit: contain; background: #000; border-radius: 10px; position: relative; z-index: 21; }
+    .testimonio figcaption { display: grid; gap: .2rem; padding: .7rem .2rem .1rem; }
+    .testimonio blockquote { margin: 0 0 .3rem; font-size: .98rem; line-height: 1.4; }
+    .testimonio span { font-size: .85rem; opacity: .75; }
+    html[data-tema="claro"] .testimonio { background: #ffffff; color: #1a1206; border-color: rgba(138,95,20,.3); box-shadow: 0 10px 30px rgba(26,18,6,.1); }
   </style>
 </head>
 <body>
@@ -237,6 +247,7 @@
       </ol>
     </section>
 
+    <!-- TESTIMONIOS -->
     <section id="empezar" class="m3d-seccion m3d-seccion--der"
              data-3d='{"objetos":{"logo":{"pos":[-1.45,0.1,-0.2],"rot":[3,8,0],"escala":0.92,"opacidad":1}}}'>
       <span class="m3d-etiqueta m3d-reveal">Cómo empezar</span>
@@ -307,6 +318,12 @@
         location.reload();
       });
     })();
+  </script>
+  <script>
+    /* Testimonios: al reproducir un video se pausan los demás */
+    document.addEventListener('play', function (e) {
+      document.querySelectorAll('.testimonio video').forEach(function (v) { if (v !== e.target) v.pause(); });
+    }, true);
   </script>
   <script src="/web3d/universo.js"></script>
   <script type="module" src="/web3d/motor-3d/motor3d.js"></script>
