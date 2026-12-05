@@ -31,6 +31,10 @@ export function seccionTestimonios(lista: Testimonio[]): string {
       <div class="testimonios">
         ${tarjetas}
       </div>
+      <div class="testimonios-flechas" hidden>
+        <button type="button" aria-label="Testimonio anterior">←</button>
+        <button type="button" aria-label="Testimonio siguiente">→</button>
+      </div>
     </section>
 
     `;

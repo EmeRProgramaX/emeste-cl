@@ -1,6 +1,12 @@
 import { revalidatePath } from "next/cache";
 import { haySesion } from "@/lib/adminAuth";
-import { borrarTestimonio, esVideoPropio, guardarTestimonio, listarTestimonios } from "@/lib/testimonios";
+import {
+  borrarTestimonio,
+  editarTestimonio,
+  esVideoPropio,
+  guardarTestimonio,
+  listarTestimonios,
+} from "@/lib/testimonios";
 
 const sinSesion = () => Response.json({ error: "Sesión vencida. Vuelve a entrar." }, { status: 401 });
 const texto = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -24,6 +30,21 @@ export async function POST(request: Request) {
     negocio: texto(datos.negocio, 100),
     frase: texto(datos.frase, 220),
   });
+  revalidatePath("/");
+  return Response.json({ testimonio: ficha });
+}
+
+export async function PATCH(request: Request) {
+  if (!(await haySesion())) return sinSesion();
+  const datos = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const nombre = texto(datos.nombre, 80);
+  if (!nombre) return Response.json({ error: "Falta el nombre." }, { status: 400 });
+  const ficha = await editarTestimonio(texto(datos.id, 80), {
+    nombre,
+    negocio: texto(datos.negocio, 100),
+    frase: texto(datos.frase, 220),
+  });
+  if (!ficha) return Response.json({ error: "No encontrado." }, { status: 404 });
   revalidatePath("/");
   return Response.json({ testimonio: ficha });
 }

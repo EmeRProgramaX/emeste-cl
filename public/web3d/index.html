@@ -147,13 +147,21 @@
     /* Testimonios en video (la sección la arma el servidor; se publican desde /admin) */
     .seccion-testimonios { height: auto; min-height: 100vh; min-height: 100svh; padding-top: 4.2rem; padding-bottom: 1.5rem; }
     .seccion-testimonios .m3d-titulo { font-size: clamp(1.5rem, min(3.4vw, 5vh), 2.6rem) !important; line-height: 1.1; margin-top: .3rem; }
-    .testimonios { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; width: 100%; max-width: 1100px; margin: .9rem auto 0; }
-    .testimonio { flex: 0 1 340px; min-width: 0; margin: 0; padding: .7rem; border-radius: 16px; background: rgba(20,15,8,.82); border: 1px solid rgba(211,165,95,.35); color: #fff; text-align: left; }
-    .testimonio video { display: block; width: 100%; max-height: calc(100vh - 330px); max-height: calc(100svh - 330px); min-height: 240px; aspect-ratio: 4 / 5; object-fit: contain; background: #000; border-radius: 10px; position: relative; z-index: 21; }
+    /* Carrusel: una sola fila que se desliza; si caben todos quedan centrados */
+    .testimonios { display: flex; gap: 1.2rem; width: 100%; max-width: 1100px; min-width: 0; margin: .9rem auto 0; padding: 0 0 .8rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .testimonios::-webkit-scrollbar { display: none; }
+    .testimonio:first-child { margin-left: auto; }
+    .testimonio:last-child { margin-right: auto; }
+    .testimonios-flechas { display: flex; width: 100%; justify-content: center; gap: .8rem; margin-top: .5rem; }
+    .testimonios-flechas[hidden] { display: none; }
+    .testimonios-flechas button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(211,165,95,.7); background: #d3a55f; color: #1a1206; font-size: 1.2rem; line-height: 1; cursor: pointer; position: relative; z-index: 21; }
+    .testimonios-flechas button:disabled { opacity: .35; cursor: default; }
+    .testimonio { flex: 0 0 min(340px, 84%); scroll-snap-align: start; min-width: 0; margin: 0; padding: .7rem; border-radius: 16px; background: rgba(20,15,8,.82); border: 1px solid rgba(211,165,95,.35); color: #fff; text-align: left; }
+    .testimonio video { display: block; width: 100%; max-height: calc(100vh - 385px); max-height: calc(100svh - 385px); min-height: 240px; aspect-ratio: 4 / 5; object-fit: contain; background: #000; border-radius: 10px; position: relative; z-index: 21; }
     .testimonio figcaption { display: grid; gap: .2rem; padding: .7rem .2rem .1rem; }
     .testimonio blockquote { margin: 0 0 .3rem; font-size: .98rem; line-height: 1.4; }
     .testimonio span { font-size: .85rem; opacity: .75; }
-    html[data-tema="claro"] .testimonio { background: #ffffff; color: #1a1206; border-color: rgba(138,95,20,.3); box-shadow: 0 10px 30px rgba(26,18,6,.1); }
+    html[data-tema="claro"] .testimonio { background: #ffffff; color: #1a1206; border-color: rgba(138,95,20,.3); box-shadow: 0 3px 10px rgba(26,18,6,.09); }
   </style>
 </head>
 <body>
@@ -321,6 +329,30 @@
     })();
   </script>
   <script>
+    /* Carrusel de testimonios: las flechas aparecen solo cuando no caben todos */
+    (function () {
+      var fila = document.querySelector('.testimonios');
+      var flechas = document.querySelector('.testimonios-flechas');
+      if (!fila || !flechas) return;
+      var antes = flechas.children[0], despues = flechas.children[1];
+      function revisar() {
+        var sobra = fila.scrollWidth - fila.clientWidth;
+        flechas.hidden = sobra <= 2;
+        antes.disabled = fila.scrollLeft <= 2;
+        despues.disabled = fila.scrollLeft >= sobra - 2;
+      }
+      function mover(sentido) {
+        var tarjeta = fila.querySelector('.testimonio');
+        fila.scrollBy({ left: sentido * (tarjeta.offsetWidth + 19), behavior: 'smooth' });
+      }
+      antes.addEventListener('click', function () { mover(-1); });
+      despues.addEventListener('click', function () { mover(1); });
+      fila.addEventListener('scroll', revisar, { passive: true });
+      window.addEventListener('resize', revisar);
+      window.addEventListener('load', revisar);
+      revisar();
+    })();
+
     /* Testimonios: al reproducir un video se pausan los demás */
     document.addEventListener('play', function (e) {
       document.querySelectorAll('.testimonio video').forEach(function (v) { if (v !== e.target) v.pause(); });

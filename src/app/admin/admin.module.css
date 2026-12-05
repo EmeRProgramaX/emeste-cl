@@ -19,3 +19,4 @@
 .item video { width: 100%; max-height: 320px; background: #000; border-radius: 8px; }
 .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .fila a { color: #d3a55f; }
+.acciones { display: flex; gap: 8px; }

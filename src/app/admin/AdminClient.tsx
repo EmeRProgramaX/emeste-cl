@@ -19,6 +19,7 @@ export function AdminClient({ dentro }: { dentro: boolean }) {
   const [lista, setLista] = useState<Testimonio[]>([]);
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [editando, setEditando] = useState("");
 
   const cargar = useCallback(async () => {
     try {
@@ -87,6 +88,30 @@ export function AdminClient({ dentro }: { dentro: boolean }) {
       formulario.reset();
       setAviso("✅ Testimonio publicado. Ya aparece en la portada (si no lo ves, recarga la página).");
       await cargar();
+    } catch (err) {
+      setAviso((err as Error).message);
+    }
+    setOcupado(false);
+  }
+
+  async function guardarCambios(e: FormEvent<HTMLFormElement>, id: string) {
+    e.preventDefault();
+    const datos = new FormData(e.currentTarget);
+    setOcupado(true);
+    setAviso("Guardando cambios…");
+    try {
+      const { testimonio } = await pedir("/api/admin/testimonios", {
+        method: "PATCH",
+        body: JSON.stringify({
+          id,
+          nombre: datos.get("nombre"),
+          negocio: datos.get("negocio"),
+          frase: datos.get("frase"),
+        }),
+      });
+      setLista((actual) => actual.map((t) => (t.id === id ? testimonio : t)));
+      setEditando("");
+      setAviso("✅ Cambios guardados. Ya se ven en la portada (si no, recarga la página).");
     } catch (err) {
       setAviso((err as Error).message);
     }
@@ -170,10 +195,38 @@ export function AdminClient({ dentro }: { dentro: boolean }) {
                   <span>
                     <strong>{t.nombre}</strong> {t.negocio && `· ${t.negocio}`}
                   </span>
-                  <button type="button" className={estilos.secundario} onClick={() => borrar(t)} disabled={ocupado}>
-                    Quitar
-                  </button>
+                  <span className={estilos.acciones}>
+                    <button
+                      type="button"
+                      className={estilos.secundario}
+                      onClick={() => setEditando(editando === t.id ? "" : t.id)}
+                      disabled={ocupado}
+                    >
+                      {editando === t.id ? "Cancelar" : "Editar"}
+                    </button>
+                    <button type="button" className={estilos.secundario} onClick={() => borrar(t)} disabled={ocupado}>
+                      Quitar
+                    </button>
+                  </span>
                 </div>
+                {t.frase && editando !== t.id && <p className={estilos.ayuda}>“{t.frase}”</p>}
+                {editando === t.id && (
+                  <form className={estilos.formulario} onSubmit={(e) => guardarCambios(e, t.id)}>
+                    <label>
+                      Nombre del cliente
+                      <input name="nombre" maxLength={80} defaultValue={t.nombre} required />
+                    </label>
+                    <label>
+                      Negocio y comuna (opcional)
+                      <input name="negocio" maxLength={100} defaultValue={t.negocio} />
+                    </label>
+                    <label>
+                      Frase destacada, con sus palabras (opcional)
+                      <input name="frase" maxLength={220} defaultValue={t.frase} />
+                    </label>
+                    <button className={estilos.boton} disabled={ocupado}>Guardar cambios</button>
+                  </form>
+                )}
               </div>
             ))}
           </>
