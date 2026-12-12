@@ -162,13 +162,13 @@
     .testimonio blockquote { margin: 0 0 .3rem; font-size: .98rem; line-height: 1.4; }
     .testimonio span { font-size: .85rem; opacity: .75; }
     html[data-tema="claro"] .testimonio { background: #ffffff; color: #1a1206; border-color: rgba(138,95,20,.3); box-shadow: 0 3px 10px rgba(26,18,6,.09); }
+
+    /* Todo visible al abrir: sin cortina de intro ni textos que aparecen de a poco */
+    .m3d-reveal, .m3d-hero-entra > *, .m3d-split .m3d-p > span { opacity: 1; transform: none; transition: none; animation: none; }
+    .m3d-split .m3d-p { overflow: visible; }
   </style>
 </head>
 <body>
-
-  <div class="m3d-intro" aria-hidden="true">
-    <img src="/web3d/assets/logo-recorte.png" alt="">
-  </div>
 
   <header class="m3d-cabecera">
     <a class="m3d-cabecera__marca" href="#inicio">
