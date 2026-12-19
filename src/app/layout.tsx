@@ -72,6 +72,10 @@ export const metadata: Metadata = {
       "Páginas web, WhatsApp comercial, software a medida y automatización para empresas.",
     images: ["/logo-emeste.png"],
   },
+  other: {
+    "business-profile-verification":
+      "f6GOACS8wj-Ch0krNkuOZnCUoF_IeGCO3sbwRG62lIw",
+  },
 };
 
 export default function RootLayout({
